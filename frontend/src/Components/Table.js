@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom"; // import navigation
+import { useNavigate } from "react-router-dom";
 
 export default function Table() {
-  const navigate = useNavigate(); // initialize navigation
+  const navigate = useNavigate();
 
   const initialFormData = {
+    name: "",
     Age: "",
     Sex: "",
     ChestPainType: "",
@@ -31,10 +32,7 @@ export default function Table() {
   };
 
   const handleRadioChange = (e) => {
-    setFormData({
-      ...formData,
-      Sex: e.target.value,
-    });
+    setFormData({ ...formData, Sex: e.target.value });
   };
 
   const handleSubmit = async (e) => {
@@ -43,6 +41,7 @@ export default function Table() {
     setResult(null);
 
     const payload = {
+      name: formData.name,
       Age: Number(formData.Age),
       Sex: Number(formData.Sex),
       ChestPainType: Number(formData.ChestPainType),
@@ -66,7 +65,7 @@ export default function Table() {
       if (!response.ok) throw new Error(`API error: ${response.status}`);
 
       const data = await response.json();
-      if (data && typeof data.probability === "number") setResult(data);
+      if (data && data.patient_id) setResult(data);
       else setResult({ error: "Invalid response from backend" });
     } catch (error) {
       setResult({ error: "Failed to fetch prediction. Check backend." });
@@ -76,7 +75,7 @@ export default function Table() {
   };
 
   const handleHome = () => {
-    navigate("/"); // navigate to home page
+    navigate("/");
   };
 
   const RISK_THRESHOLD = 0.45;
@@ -85,6 +84,7 @@ export default function Table() {
     : false;
 
   const inputFields = [
+    { label: "Name", name: "name", type: "text" },
     { label: "Age", name: "Age", type: "number", unit: "years" },
     { label: "Chest Pain Type", name: "ChestPainType", type: "number", unit: "0-3" },
     { label: "Resting BP", name: "RestingBP", type: "number", unit: "mmHg" },
@@ -98,16 +98,7 @@ export default function Table() {
   ];
 
   return (
-    <div
-      style={{
-        fontFamily: "'Inter','Segoe UI',Arial,sans-serif",
-        background: "#99bf91ff",
-        minHeight: "80vh",
-        padding: "0px",
-        margin: 70,
-        borderRadius: 30,
-      }}
-    >
+    <div style={{ fontFamily: "'Inter','Segoe UI',Arial,sans-serif", background: "#99bf91ff", minHeight: "80vh", padding: "0px", margin: 70, borderRadius: 30 }}>
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "54px 16px 18px 16px", textAlign: "center" }}>
         <h1 style={{ fontWeight: 800, fontSize: "3.3rem", letterSpacing: "-.02em", margin: 0, color: "#222" }}>
           Heart Attack Risk Prediction
@@ -117,29 +108,8 @@ export default function Table() {
         </div>
       </div>
 
-      <div
-        style={{
-          maxWidth: 1100,
-          margin: "65px auto 0",
-          background: "#fff",
-          boxShadow: "0 2.5px 22px rgba(34,34,34,0.07)",
-          borderRadius: "13px",
-          padding: "34px 32px 24px 32px",
-          border: "1px solid #ececec",
-        }}
-      >
-        <button
-          onClick={handleHome} // now navigates to home
-          style={{
-            marginBottom: 20,
-            padding: "8px 20px",
-            background: "#f0f0f0",
-            border: "1px solid #ccc",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: 600,
-            transition: "all 0.3s ease",
-          }}
+      <div style={{ maxWidth: 1100, margin: "65px auto 0", background: "#fff", boxShadow: "0 2.5px 22px rgba(34,34,34,0.07)", borderRadius: "13px", padding: "34px 32px 24px 32px", border: "1px solid #ececec" }}>
+        <button onClick={handleHome} style={{ marginBottom: 20, padding: "8px 20px", background: "#f0f0f0", border: "1px solid #ccc", borderRadius: "6px", cursor: "pointer", fontWeight: 600, transition: "all 0.3s ease" }}
           onMouseEnter={(e) => (e.currentTarget.style.background = "#e0e0e0")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "#f0f0f0")}
         >
@@ -147,92 +117,47 @@ export default function Table() {
         </button>
 
         <form onSubmit={handleSubmit}>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "28px 36px",
-              borderBottom: "1px solid #eee",
-              paddingBottom: "20px",
-              marginBottom: "22px",
-            }}
-          >
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "28px 36px", borderBottom: "1px solid #eee", paddingBottom: "20px", marginBottom: "22px" }}>
             {inputFields.map(({ label, name, type, step, unit }) => (
-              <div key={name} style={{ flex: "1 1 300px", minWidth: 280, marginBottom: 20 }}>
-                <label style={{ fontWeight: 600, color: "#363636", fontSize: "1.05rem", display: "block" }}>
-                  {label} ({unit})
-                </label>
-                <input
-                  id={name}
-                  name={name}
-                  type={type}
-                  step={step}
-                  min={0}
-                  value={formData[name]}
-                  onChange={handleChange}
-                  placeholder={`Enter ${label.toLowerCase()}`}
-                  style={{
-                    width: "100%",
-                    marginTop: 6,
-                    padding: "10px",
-                    fontSize: "1rem",
-                    background: "#fafafa",
-                    border: "1.3px solid #e8e8e8",
-                    borderRadius: "6px",
-                    color: "#14181e",
-                  }}
-                />
-              </div>
+              name !== "Sex" ? (
+                <div key={name} style={{ flex: "1 1 300px", minWidth: 280, marginBottom: 20 }}>
+                  <label style={{ fontWeight: 600, color: "#363636", fontSize: "1.05rem", display: "block" }}>
+                    {label} {unit && `(${unit})`}
+                  </label>
+                  <input
+                    id={name}
+                    name={name}
+                    type={type}
+                    step={step}
+                    min={0}
+                    value={formData[name]}
+                    onChange={handleChange}
+                    placeholder={`Enter ${label.toLowerCase()}`}
+                    style={{ width: "100%", marginTop: 6, padding: "10px", fontSize: "1rem", background: "#fafafa", border: "1.3px solid #e8e8e8", borderRadius: "6px", color: "#14181e" }}
+                  />
+                </div>
+              ) : null
             ))}
 
+            {/* Sex Radio Buttons */}
             <div style={{ flex: "1 1 300px", minWidth: 280, marginBottom: 20 }}>
               <label style={{ fontWeight: 600, color: "#363636", fontSize: "1.05rem", display: "block", marginBottom: 6 }}>
                 Sex
               </label>
               <div style={{ display: "flex", gap: 24 }}>
                 <label style={{ fontWeight: 500, color: "#525252", fontSize: "1rem", display: "flex", alignItems: "center" }}>
-                  <input
-                    type="radio"
-                    name="Sex"
-                    value="1"
-                    checked={formData.Sex === "1"}
-                    onChange={handleRadioChange}
-                    style={{ marginRight: 6 }}
-                  />
+                  <input type="radio" name="Sex" value="1" checked={formData.Sex === "1"} onChange={handleRadioChange} style={{ marginRight: 6 }} />
                   Male
                 </label>
                 <label style={{ fontWeight: 500, color: "#525252", fontSize: "1rem", display: "flex", alignItems: "center" }}>
-                  <input
-                    type="radio"
-                    name="Sex"
-                    value="0"
-                    checked={formData.Sex === "0"}
-                    onChange={handleRadioChange}
-                    style={{ marginRight: 6 }}
-                  />
+                  <input type="radio" name="Sex" value="0" checked={formData.Sex === "0"} onChange={handleRadioChange} style={{ marginRight: 6 }} />
                   Female
                 </label>
               </div>
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              display: "block",
-              margin: "24px auto 0 auto",
-              padding: "12px 56px",
-              background: "#0bac54ff",
-              color: "#fff",
-              fontWeight: 700,
-              fontSize: "1.05rem",
-              border: "none",
-              borderRadius: "28px",
-              cursor: loading ? "not-allowed" : "pointer",
-              transition: "all 0.3s ease",
-              opacity: loading ? 0.7 : 1,
-            }}
+          <button type="submit" disabled={loading} style={{ display: "block", margin: "24px auto 0 auto", padding: "12px 56px", background: "#0bac54ff", color: "#fff", fontWeight: 700, fontSize: "1.05rem", border: "none", borderRadius: "28px", cursor: loading ? "not-allowed" : "pointer", transition: "all 0.3s ease", opacity: loading ? 0.7 : 1 }}
             onMouseEnter={(e) => !loading && (e.currentTarget.style.background = "#0a9745ff")}
             onMouseLeave={(e) => !loading && (e.currentTarget.style.background = "#0bac54ff")}
           >
@@ -240,45 +165,21 @@ export default function Table() {
           </button>
         </form>
 
-        {result && result.probability !== undefined ? (
-          <div
-            style={{
-              margin: "32px auto 0 auto",
-              background: isHighRisk ? "#fff1f1" : "#f8fdf7",
-              border: `1.2px solid ${isHighRisk ? "#f1cccc" : "#e0f9ef"}`,
-              borderRadius: "10px",
-              color: isHighRisk ? "#a11313" : "#157b52",
-              maxWidth: 520,
-              fontWeight: 600,
-              fontSize: "1.05rem",
-              textAlign: "center",
-              padding: "24px 8px 20px 8px",
-            }}
-          >
-            <span style={{ fontSize: "26px", fontWeight: 700, display: "block", marginBottom: 8 }}>
-              {isHighRisk ? "⚠️ High Risk" : "✅ Low Risk"}
-            </span>
-            <span style={{ fontWeight: 600, fontSize: "18px" }}>
-              Probability: {(result.probability * 100).toFixed(2)}%
-            </span>
-
+        {result && result.patient_id ? (
+          <div style={{ margin: "32px auto 0 auto", background: isHighRisk ? "#fff1f1" : "#f8fdf7", border: `1.2px solid ${isHighRisk ? "#f1cccc" : "#e0f9ef"}`, borderRadius: "10px", color: isHighRisk ? "#a11313" : "#157b52", maxWidth: 520, fontWeight: 600, fontSize: "1.05rem", textAlign: "center", padding: "24px 8px 20px 8px" }}>
+            <div style={{ marginBottom: 8 }}>Patient ID: {result.patient_id}</div>
+            <div style={{ marginBottom: 8 }}>Prediction: {isHighRisk ? "High Risk" : "Low Risk"}</div>
+            <div style={{ marginBottom: 8 }}>Probability: {(result.probability * 100).toFixed(2)}%</div>
             {result.download_link && (
-              <div style={{ marginTop: 12 }}>
-                <a
-                  href={`http://127.0.0.1:8000${result.download_link}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: "#0bac54ff", fontWeight: 600, textDecoration: "underline" }}
-                >
+              <div>
+                <a href={`http://127.0.0.1:8000${result.download_link}`} target="_blank" rel="noopener noreferrer" style={{ color: "#0bac54ff", fontWeight: 600, textDecoration: "underline" }}>
                   Download PDF Report
                 </a>
               </div>
             )}
           </div>
         ) : result && result.error ? (
-          <div style={{ color: "red", textAlign: "center", marginTop: 24 }}>
-            {result.error}
-          </div>
+          <div style={{ color: "red", textAlign: "center", marginTop: 24 }}>{result.error}</div>
         ) : null}
       </div>
     </div>

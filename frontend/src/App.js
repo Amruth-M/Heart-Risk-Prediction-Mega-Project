@@ -10,8 +10,8 @@ import Rcards from './Components/Rcards';
 import Lastfoot from './Components/Lastfoot';
 import Bigb from './Components/Bigb';
 import Table from './Components/Table';
-import HeartChat from './Components/HeartChat'; // Import the new Chatbot page
-import Quote from './Components/quote'; // Import the Quote page
+import HeartChat from './Components/HeartChat';
+import Quote from './Components/quote';
 
 function App() {
   return (
@@ -33,13 +33,40 @@ function App() {
         />
 
         {/* Table Page */}
-        <Route path="/table" element={<Table />} />
+        <Route
+          path="/table"
+          element={
+            <>
+              <Navbar />
+              <Table />
+              <Lastfoot />
+            </>
+          }
+        />
 
         {/* Heart Chat Page */}
-        <Route path="/chat" element={<HeartChat />} />
+        <Route
+          path="/chat"
+          element={
+            <>
+              <Navbar />
+              <HeartChat />
+              <Lastfoot />
+            </>
+          }
+        />
 
         {/* Quote Page */}
-        <Route path="/quote" element={<Quote />} />
+        <Route
+          path="/quote"
+          element={
+            <>
+              <Navbar />
+              <Quote />
+              <Lastfoot />
+            </>
+          }
+        />
       </Routes>
     </Router>
   );
